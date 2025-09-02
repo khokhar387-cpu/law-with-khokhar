@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Law with Khokhar - User & Admin Panel</title>
+<style>
+  /* Your existing styles for user display here (abbreviated) */
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0; padding: 0;
+  }
+  header {
+    background-color: #f0f0f0;
+    padding: 15px 20px;
+    display: flex; justify-content: center; align-items: center;
+  }
+  header h1 {
+    font-weight: bold;
+    font-size: 24px;
+    margin: 0;
+    color: #333;
+    text-transform: capitalize;
+  }
+  /* ... your other existing styles ... */
+  #result-display {
+    margin-top: 30px;
+    padding: 20px 40px;
+    background: #fafafa;
+    border: 1px solid #ccc;
+    width: 100vw;
+    box-sizing: border-box;
+    white-space: pre-wrap;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  /* Admin panel styles */
+  #adminPanel {
+    display: none;
+    position: fixed;
+    top: 50px; left: 50px;
+    width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: white;
+    border: 2px solid #007BFF;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0,123,255,0.5);
+    padding: 20px;
+    z-index: 1000;
+  }
+  #adminPanel h2 {
+    margin-top: 0;
+    color: #007BFF;
+  }
+  #adminPanel label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+  #adminPanel select, #adminPanel input[type=text], #adminPanel textarea {
+    width: 100%;
+    padding: 8px;
+    box-sizing: border-box;
+    margin-top: 4px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  #adminPanel textarea {
+    min-height: 70px;
+  }
+  #adminPanel button {
+    margin-top: 15px;
+    padding: 10px 18px;
+    background: #007BFF;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  #adminPanel button:hover {
+    background: #0056b3;
+  }
+  #toggleAdminBtn {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: #007BFF;
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 1100;
+  }
+</style>
+</head>
+<body>
+
+<button id="toggleAdminBtn">Toggle Admin Panel</button>
+
+<header>
+  <h1>law with Khokhar</h1>
+</header>
+
+<main>
+  <h1>Textbooks PDF (I-XII)</h1>
+  <form>
+    <div>
+      <label for="subject-select">..Select Subject..</label><br />
+      <select id="subject-select" name="subject"></select>
+    </div>
+    <div>
+      <label for="section-range-select">..Select Section Range..</label><br />
+      <select id="section-range-select" name="sectionRange"></select>
+    </div>
+    <div>
+      <label for="section-select">..Select Section..</label><br />
+      <select id="section-select" name="section"></select>
+    </div>
+  </form>
+  <div id="result-display"></div>
+</main>
+
+<div id="adminPanel">
+  <h2>Admin Console</h2>
+  <label for="admin-subject-select">Subject</label>
+  <select id="admin-subject-select"></select>
+  <input type="text" id="admin-subject-input" placeholder="Add new subject"/>
+  <button id="admin-add-subject-btn">Add Subject</button>
+
+  <label for="admin-range-select">Section Range</label>
+  <select id="admin-range-select"></select>
+  <input type="text" id="admin-range-input" placeholder="Add new section range"/>
+  <button id="admin-add-range-btn">Add Section Range</button>
+
+  <label for="admin-section-select">Section</label>
+  <select id="admin-section-select"></select>
+  <input type="text" id="admin-section-input" placeholder="Add new section"/>
+  <button id="admin-add-section-btn">Add Section</button>
+
+  <label for="about-input">About</label>
+  <textarea id="about-input"></textarea>
+
+  <label for="keypoints-input">Key Points</label>
+  <textarea id="keypoints-input"></textarea>
+
+  <label for="examples-input">Examples</label>
+  <textarea id="examples-input"></textarea>
+
+  <label for="caselaws-input">Case Laws</label>
+  <textarea id="caselaws-input"></textarea>
+
+  <label for="conclusion-input">Conclusion</label>
+  <textarea id="conclusion-input"></textarea>
+
+  <button id="save-content-btn">Save Content</button>
+</div>
+
+<script>
+  // Shared data object with some initial content
+  let data = JSON.parse(localStorage.getItem('lawContentData')) || {
+    subjects: {
+      "TPA_1882": {
+        "Preliminary (Section 1 - 4)": {
+          sections: {
+            "1": {
+              about: "The Act is called the Transfer of Property Act, 1882. It came into force on 1st July 1882.",
+              keypoints: "Short Title → Official name: Transfer of Property Act, 1882.\nCommencement → Effective date: 1st July 1882.",
+              examples: "Example: A sells his house to B by registered deed.",
+              caselaws: "Case Law 1: Kalayansundaram v. Karuppa Mooppanar (1927)",
+              conclusion: "Section 1 defines title, commencement, extent and application."
+            }
+          }
+        },
+        "Transfer of Property whether movable or immovable (Section 5 - 37)": {
+          sections: {
+            "5": {
+              about: "Definition of transfer of property...",
+              keypoints: "Transfer of Property means conveying rights from one to another.",
+              examples: "Valid Transfer: A sells to B.\nNot transfer: inheritance.",
+              caselaws: "Kalayansundaram v. Karuppa Mooppanar (1927)...",
+              conclusion: "Section 5 defines transfer."
+            }
+          }
+        }
+      }
+    }
+  };
+
+  // UI Elements user display
+  const subjectSelect = document.getElementById('subject-select');
+  const rangeSelect = document.getElementById('section-range-select');
+  const sectionSelect = document.getElementById('section-select');
+  const resultDisplay = document.getElementById('result-display');
+
+  // Admin panel UI elements
+  const adminPanel = document.getElementById('adminPanel');
+  const toggleAdminBtn = document.getElementById('toggleAdminBtn');
+
+  const adminSubjectSelect = document.getElementById('admin-subject-select');
+  const adminSubjectInput = document.getElementById('admin-subject-input');
+  const adminAddSubjectBtn = document.getElementById('admin-add-subject-btn');
+
+  const adminRangeSelect = document.getElementById('admin-range-select');
+  const adminRangeInput = document.getElementById('admin-range-input');
+  const adminAddRangeBtn = document.getElementById('admin-add-range-btn');
+
+  const adminSectionSelect = document.getElementById('admin-section-select');
+  const adminSectionInput = document.getElementById('admin-section-input');
+  const adminAddSectionBtn = document.getElementById('admin-add-section-btn');
+
+  const aboutInput = document.getElementById('about-input');
+  const keypointsInput = document.getElementById('keypoints-input');
+  const examplesInput = document.getElementById('examples-input');
+  const caselawsInput = document.getElementById('caselaws-input');
+  const conclusionInput = document.getElementById('conclusion-input');
+
+  const saveContentBtn = document.getElementById('save-content-btn');
+
+  // Helper to save data persistently
+  function saveData() {
+    localStorage.setItem('lawContentData', JSON.stringify(data));
+  }
+
+  // Populate selects for user and admin with same data
+  function populateSelect(selectElement, options, placeholder) {
+    selectElement.innerHTML = '';
+    const opt = document.createElement('option');
+    opt.textContent = placeholder;
+    opt.disabled = true;
+    opt.selected = true;
+    selectElement.appendChild(opt);
+    options.forEach(o => {
+      const option = document.createElement('option');
+      option.value = o;
+      option.textContent = o;
+      selectElement.appendChild(option);
+    });
+  }
+
+  function updateAllSelects() {
+    const subjects = Object.keys(data.subjects);
+    populateSelect(subjectSelect, subjects, '-- Select Subject --');
+    populateSelect(adminSubjectSelect, subjects, '-- Select Subject --');
+  }
+
+  function updateRangeSelects() {
+    const subjUser = subjectSelect.value;
+    const subjAdmin = adminSubjectSelect.value;
+
+    const rangesUser = subjUser && data.subjects[subjUser] ? Object.keys(data.subjects[subjUser]) : [];
+    const rangesAdmin = subjAdmin && data.subjects[subjAdmin] ? Object.keys(data.subjects[subjAdmin]) : [];
+
+    populateSelect(rangeSelect, rangesUser, '-- Select Section Range --');
+    populateSelect(adminRangeSelect, rangesAdmin, '-- Select Section Range --');
+  }
+
+  function updateSectionSelects() {
+    const subjUser = subjectSelect.value;
+    const rangeUser = rangeSelect.value;
+
+    const subjAdmin = adminSubjectSelect.value;
+    const rangeAdmin = adminRangeSelect.value;
+
+    const sectionsUser = subjUser && rangeUser && data.subjects[subjUser] && data.subjects[subjUser][rangeUser] && data.subjects[subjUser][rangeUser].sections
+      ? Object.keys(data.subjects[subjUser][rangeUser].sections)
+      : [];
+
+    const sectionsAdmin = subjAdmin && rangeAdmin && data.subjects[subjAdmin] && data.subjects[subjAdmin][rangeAdmin] && data.subjects[subjAdmin][rangeAdmin].sections
+      ? Object.keys(data.subjects[subjAdmin][rangeAdmin].sections)
+      : [];
+
+    populateSelect(sectionSelect, sectionsUser, '-- Select Section --');
+    populateSelect(adminSectionSelect, sectionsAdmin, '-- Select Section --');
+  }
+
+  // Rendering content for user display after selection
+  function renderUserContent() {
+    const subject = subjectSelect.value;
+    const range = rangeSelect.value;
+    const section = sectionSelect.value;
+
+    if (!subject || !range || !section) {
+      resultDisplay.textContent = '';
+      return;
+    }
+
+    const content = data.subjects[subject]?.[range]?.sections[section];
+
+    if (!content) {
+      resultDisplay.textContent = 'No content available.';
+      return;
+    }
+
+    // Simple formatting: bold headings + line breaks
+    let html = '';
+    for(const key of ['about', 'keypoints', 'examples', 'caselaws', 'conclusion']) {
+      if(content[key]) {
+        const title = key.charAt(0).toUpperCase() + key.slice(1);
+        html += `<strong>${title}</strong>\n${content[key]}\n\n`;
+      }
+    }
+    // Replace newlines with <br>
+    html = html.replace(/\n/g, '<br>');
+    resultDisplay.innerHTML = html;
+  }
+
+  // Load content into admin fields
+  function loadAdminContent() {
+    const subject = adminSubjectSelect.value;
+    const range = adminRangeSelect.value;
+    const section = adminSectionSelect.value;
+    if(!subject || !range || !section) {
+      aboutInput.value = '';
+      keypointsInput.value = '';
+      examplesInput.value = '';
+      caselawsInput.value = '';
+      conclusionInput.value = '';
+      return;
+    }
+    const content = data.subjects[subject]?.[range]?.sections[section] || {};
+    aboutInput.value = content.about || '';
+    keypointsInput.value = content.keypoints || '';
+    examplesInput.value = content.examples || '';
+    caselawsInput.value = content.caselaws || '';
+    conclusionInput.value = content.conclusion || '';
+  }
+
+  // Save admin input into data object, persist to localStorage, and update user selects/content
+  function saveAdminContent() {
+    const subject = adminSubjectSelect.value;
+    const range = adminRangeSelect.value;
+    const section = adminSectionSelect.value;
+    if(!subject || !range || !section) {
+      alert('Please select Subject, Section Range, and Section in admin panel before saving.');
+      return;
+    }
+    if(!data.subjects[subject]) data.subjects[subject] = {};
+    if(!data.subjects[subject][range]) data.subjects[subject][range] = { sections: {} };
+    data.subjects[subject][range].sections[section] = {
+      about: aboutInput.value,
+      keypoints: keypointsInput.value,
+      examples: examplesInput.value,
+      caselaws: caselawsInput.value,
+      conclusion: conclusionInput.value,
+    };
+    saveData();
+    alert('Content saved.');
+    // Update user view selects and content
+    updateAllSelects();
+    updateRangeSelects();
+    updateSectionSelects();
+    renderUserContent();
+  }
+
+  // Event Listeners
+
+  toggleAdminBtn.addEventListener('click', () => {
+    if(adminPanel.style.display === 'block') {
+      adminPanel.style.display = 'none';
+    } else {
+      adminPanel.style.display = 'block';
+      // Sync selects
+      populateSubjectSelect();
+      updateRangeSelects();
+      updateSectionSelects();
+    }
+  });
+
+  subjectSelect.addEventListener('change', () => {
+    updateRangeSelects();
+    rangeSelect.value = '';
+    sectionSelect.innerHTML = '<option disabled selected>-- Select Section --</option>';
+    renderUserContent();
+  });
+
+  rangeSelect.addEventListener('change', () => {
+    updateSectionSelects();
+    sectionSelect.value = '';
+    renderUserContent();
+  });
+
+  sectionSelect.addEventListener('change', () => {
+    renderUserContent();
+  });
+
+  adminSubjectSelect.addEventListener('change', () => {
+    updateRangeSelects();
+    updateSectionSelects();
+    loadAdminContent();
+  });
+
+  adminRangeSelect.addEventListener('change', () => {
+    updateSectionSelects();
+    loadAdminContent();
+  });
+
+  adminSectionSelect.addEventListener('change', () => {
+    loadAdminContent();
+  });
+
+  adminAddSubjectBtn.addEventListener('click', () => {
+    const val = adminSubjectInput.value.trim();
+    if(!val) return alert('Enter subject name');
+    if(data.subjects[val]) return alert('Subject already exists');
+    data.subjects[val] = {};
+    adminSubjectInput.value = '';
+    updateAllSelects();
+  });
+
+  adminAddRangeBtn.addEventListener('click', () => {
+    const val = adminRangeInput.value.trim();
+    const subj = adminSubjectSelect.value;
+    if(!subj) return alert('Select a subject first');
+    if(!val) return alert('Enter section range');
+    if(data.subjects[subj][val]) return alert('Range already exists');
+    data.subjects[subj][val] = { sections: {} };
+    adminRangeInput.value = '';
+    updateRangeSelects();
+  });
+
+  adminAddSectionBtn.addEventListener('click', () => {
+    const val = adminSectionInput.value.trim();
+    const subj = adminSubjectSelect.value;
+    const range = adminRangeSelect.value;
+    if(!subj || !range) return alert('Select subject and range first');
+    if(!val) return alert('Enter section');
+    if(data.subjects[subj][range].sections[val]) return alert('Section already exists');
+    data.subjects[subj][range].sections[val] = {
+      about: '', keypoints:'', examples:'', caselaws:'', conclusion:''
+    };
+    adminSectionInput.value = '';
+    updateSectionSelects();
+  });
+
+  saveContentBtn.addEventListener('click', saveAdminContent);
+
+  // Init all selects on page load
+  updateAllSelects();
+  updateRangeSelects();
+  updateSectionSelects();
+</script>
+
+</body>
+</html>
